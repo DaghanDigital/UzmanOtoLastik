@@ -52,7 +52,7 @@ await shoot("mobil", { ...devices["iPhone 13"] }, async (page, name) => {
     await page.screenshot({ path: `shots/${name}-${id}.png` });
   }
   await page.fill("#ebat-girdi", "18.4-38");
-  await page.click(".decoder__field button");
+  await page.press("#ebat-girdi", "Enter");
   await page.waitForTimeout(400);
   await page.evaluate(() => document.querySelector(".decoder__out").scrollIntoView());
   await page.screenshot({ path: `shots/${name}-ebat-traktor.png` });
