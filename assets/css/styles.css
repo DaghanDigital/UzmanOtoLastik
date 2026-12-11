@@ -540,14 +540,14 @@ body::after {
 
 /* Alt bilgi: dev yazı */
 .footer { overflow: hidden; }
-.footer__mega {
+.footer .footer__mega {
   margin: 56px 0 0; font: 900 clamp(22px, 6.1vw, 92px)/.9 var(--display); font-stretch: 125%; letter-spacing: -.01em;
   text-transform: uppercase; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px var(--line-2);
   background-image: linear-gradient(100deg, transparent 0 40%, rgba(255, 194, 26, .9) 50%, transparent 60% 100%);
   background-size: 250% 100%; background-position: 120% 0; background-repeat: no-repeat;
   -webkit-background-clip: text; background-clip: text;
 }
-.footer__mega.is-in { animation: megaSweep 6s 0.4s ease-in-out infinite; }
+.footer .footer__mega.is-in { animation: megaSweep 6s 0.4s ease-in-out infinite; }
 @keyframes megaSweep { 0% { background-position: 120% 0; } 60%, 100% { background-position: -20% 0; } }
 .footer__bottom { margin-top: 28px; }
 
