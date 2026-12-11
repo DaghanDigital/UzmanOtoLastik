@@ -1,0 +1,16 @@
+{
+  "name": "Uzman Oto Lastik",
+  "short_name": "Uzman Lastik",
+  "description": "Yunak'ta 7/24 açık lastikçi: tır, kamyon, traktör ve her araç için lastik tamiri, değişimi, satışı ve bakım.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1013",
+  "theme_color": "#0e1013",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

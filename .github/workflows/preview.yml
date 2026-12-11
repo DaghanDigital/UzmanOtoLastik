@@ -1,0 +1,29 @@
+name: Önizleme ve kontrol
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright kur
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Ekran görüntüleri ve konsol kontrolü
+        run: node tools/screenshot.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onizleme
+          path: shots/
+          retention-days: 14
