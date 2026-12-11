@@ -583,8 +583,8 @@ body::after {
 .rescue__steps b { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(255, 194, 26, .12); color: var(--yellow); font: 800 13px var(--display); transform: translateY(2px); }
 
 .rescue__scene { position: relative; min-height: 240px; border-radius: var(--radius-lg); background: #0d0f12; border: 1px solid var(--line); overflow: hidden; }
-.radar { position: absolute; left: 50%; top: 40%; width: 0; height: 0; }
-.scene-status { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(24, 27, 32, .9); border: 1px solid var(--line-2); }
+.radar { position: absolute; left: 50%; top: 52%; width: 0; height: 0; }
+.scene-status { position: absolute; left: 50%; top: 14px; z-index: 2; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(24, 27, 32, .9); border: 1px solid var(--line-2); }
 .scene-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); animation: blink 1s steps(1) infinite; }
 .radar i { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; border-radius: 50%; border: 2px solid rgba(255, 194, 26, .6); background: radial-gradient(circle, rgba(255, 194, 26, .08), transparent 70%); animation: radar 3s ease-out infinite; opacity: 0; }
 .radar i:nth-child(2) { animation-delay: 1s; } .radar i:nth-child(3) { animation-delay: 2s; }
@@ -593,7 +593,7 @@ body::after {
 @keyframes pinBounce { 50% { transform: translateY(-8px); } }
 .scene-road { position: absolute; inset: auto 0 0 0; height: 42%; min-height: 120px; }
 .scene-road__lane { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: repeating-linear-gradient(90deg, var(--yellow) 0 30px, transparent 30px 60px) center / 100% 3px no-repeat, #15171b; border-top: 1px solid var(--line-2); }
-.scene-road svg { position: absolute; bottom: 22px; height: auto; }
+.scene-road svg { position: absolute; bottom: 28px; height: auto; }
 .scene-road__stuck { right: 4%; width: 56%; max-width: 300px; color: #4a505a; }
 .blink { fill: var(--yellow); animation: blink 1s steps(1) infinite; filter: drop-shadow(0 0 6px var(--yellow)); }
 @keyframes blink { 50% { opacity: .15; } }

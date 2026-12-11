@@ -67,6 +67,13 @@ await shoot("mobil", { ...devices["iPhone 13"] }, async (page, name) => {
   await page.waitForTimeout(400);
   await page.evaluate(() => document.querySelector(".decoder__out").scrollIntoView());
   await page.screenshot({ path: `shots/${name}-ebat-traktor.png` });
+  const tabs = await page.$$(".garage__tabs [role=tab]");
+  for (let i = 0; i < tabs.length; i++) {
+    await tabs[i].click();
+    await page.waitForTimeout(700);
+    const art = await page.$(".garage__art");
+    if (art) await art.screenshot({ path: `shots/${name}-arac-${i + 1}.png` });
+  }
 });
 
 await browser.close();
