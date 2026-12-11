@@ -283,7 +283,7 @@
 
   function drawDiagram(widthMm, sideMm, rimMm, outerMm, estimated) {
     if (!dg) return;
-    const cx = 130, cy = 150, R = 118;
+    const cx = 130, cy = 140, R = 112;
     const k = R / (outerMm / 2);
     const rr = (rimMm / 2) * k;
     const wPx = Math.max(26, Math.min(110, widthMm * k));
