@@ -289,7 +289,7 @@
     const wPx = Math.max(26, Math.min(110, widthMm * k));
     const sPx = R - rr;
     const x0 = 288 - wPx / 2;
-    const yTop = cy - R;
+    const yTop = cy - R + 26;
     dg.innerHTML = `
       <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#hatch)" stroke="#3a3f48" stroke-width="2"/>
       <circle cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="#0e1013" stroke="#a9adb4" stroke-width="3"/>
