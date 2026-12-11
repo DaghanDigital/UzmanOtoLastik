@@ -605,6 +605,9 @@ body::after {
 @media (min-width: 980px) {
   .rescue__box { grid-template-columns: 1.15fr .85fr; align-items: stretch; gap: 40px; }
   .rescue__scene { min-height: 100%; }
+  .scene-road__stuck { width: 66%; max-width: 380px; }
+  .scene-road__van { width: 42%; max-width: 240px; }
+  .radar { top: 44%; }
 }
 
 /* ---------- Geniş ekranlar ---------- */
