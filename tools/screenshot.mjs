@@ -31,7 +31,18 @@ async function shoot(name, ctxOpts, actions = async () => {}) {
   await page.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-in")));
   await page.waitForTimeout(900);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  if (overflow > 1) problems.push(`${name}: yatay taşma ${overflow}px`);
+  if (overflow > 1) {
+    const culprits = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      return [...document.querySelectorAll("body *")].filter((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.right <= w + 1 || r.width === 0) return false;
+        for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o !== "visible") return p === document.body; }
+        return true;
+      }).slice(0, 8).map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} sağ=${Math.round(el.getBoundingClientRect().right)}`);
+    });
+    problems.push(`${name}: yatay taşma ${overflow}px → ${culprits.join(", ")}`);
+  }
   await page.screenshot({ path: `shots/${name}-ilk-ekran.png` });
   await actions(page, name);
   await page.screenshot({ path: `shots/${name}-tam.png`, fullPage: true });
