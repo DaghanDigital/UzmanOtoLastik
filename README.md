@@ -19,11 +19,11 @@ Google Haritalar kaydından alındı (11 Aralık 2026):
 | Bilgi | Değer |
 | --- | --- |
 | Adres | Fatih Mah., Halil İbrahim Cd. 124/1, 42530 Yunak/Konya |
-| Telefon | 0505 248 00 22 |
+| Telefon | 0543 211 11 43 |
 | Saatler | Her gün 24 saat |
 | Konum | 38.8078261, 31.7412683 |
 
-Bir bilgi değişirse `index.html` içinde aratıp değiştirin (telefon `905052480022` biçiminde WhatsApp bağlantılarında da geçer). Yapısal veri `<script type="application/ld+json">` bloğundadır.
+Bir bilgi değişirse `index.html` içinde aratıp değiştirin (telefon `905432111143` biçiminde WhatsApp bağlantılarında da geçer). Yapısal veri `<script type="application/ld+json">` bloğundadır.
 
 ## Yayın
 

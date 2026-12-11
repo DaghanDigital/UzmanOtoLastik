@@ -28,8 +28,8 @@ async function shoot(name, ctxOpts, actions = async () => {}) {
   await page.route(/google\.com/, (r) => r.abort());
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
   // Belirme animasyonlarını tamamla
-  await page.evaluate(() => document.querySelectorAll(".reveal").forEach((e) => e.classList.add("is-in")));
-  await page.waitForTimeout(900);
+  await page.evaluate(() => document.querySelectorAll(".reveal, [data-draw]").forEach((e) => e.classList.add("is-in")));
+  await page.waitForTimeout(2200);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 1) {
     const culprits = await page.evaluate(() => {
@@ -57,7 +57,7 @@ await shoot("mobil", { ...devices["iPhone 13"] }, async (page, name) => {
   await page.screenshot({ path: `shots/${name}-menu.png` });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(700);
-  for (const id of ["araclar", "ebat", "konum"]) {
+  for (const id of ["yol-yardimi", "araclar", "ebat", "konum"]) {
     await page.evaluate((i) => document.getElementById(i).scrollIntoView(), id);
     await page.waitForTimeout(500);
     await page.screenshot({ path: `shots/${name}-${id}.png` });

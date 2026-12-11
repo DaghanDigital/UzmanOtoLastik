@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const PHONE_WA = "905052480022";
+  const PHONE_WA = "905432111143";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,6 +33,10 @@
     if (y > 600 && goingDown && !document.body.classList.contains("menu-open")) topbar.classList.add("is-hidden");
     if (goingUp || y < 600) topbar.classList.remove("is-hidden");
     lastY = y;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    topbar.style.setProperty("--progress", max > 0 ? (y / max).toFixed(4) : "0");
+    topbar.style.setProperty("--brand-spin", `${(y * 0.25) % 360}deg`);
+    marqueeKick(y);
   }
 
   /* ---------- Mobil menü ---------- */
@@ -104,16 +108,121 @@
     io.observe(stage);
   }
 
+  /* ---------- Başlıkları kelimelere böl ---------- */
+  function splitWords(root) {
+    let i = 0;
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((ch) => {
+        if (ch.nodeType === 3) {
+          const parts = ch.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          parts.forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(document.createTextNode(" ")); return; }
+            const w = document.createElement("span");
+            w.className = "w";
+            const inner = document.createElement("span");
+            inner.textContent = part;
+            inner.style.setProperty("--i", String(i++));
+            w.append(inner);
+            frag.append(w);
+          });
+          ch.replaceWith(frag);
+        } else if (ch.nodeType === 1 && ch.tagName !== "BR") {
+          walk(ch);
+        }
+      });
+    };
+    walk(root);
+    root.classList.add("split");
+  }
+  $$(".sec-head h2, .cta-band h2").forEach(splitWords);
+
   /* ---------- Belirme animasyonu ---------- */
   const revealIO = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (en.isIntersecting) { en.target.classList.add("is-in"); revealIO.unobserve(en.target); }
     });
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  $$("[data-draw]").forEach((el) => revealIO.observe(el));
   $$(".reveal").forEach((el, i) => {
     el.style.transitionDelay = `${Math.min(i % 4, 3) * 70}ms`;
     revealIO.observe(el);
   });
+
+  /* ---------- Sayaç ---------- */
+  const countIO = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      countIO.unobserve(en.target);
+      const el = en.target;
+      const end = parseFloat(el.dataset.count);
+      const dec = parseInt(el.dataset.dec || "0", 10);
+      const fmt = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      if (reduceMotion) { el.textContent = fmt.format(end); return; }
+      const t0 = performance.now(), dur = 1400;
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / dur);
+        el.textContent = fmt.format(end * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }, { threshold: 0.6 });
+  $$("[data-count]").forEach((el) => countIO.observe(el));
+
+  /* ---------- İnce imleç etkileşimleri (yalnızca fare) ---------- */
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion;
+  if (finePointer) {
+    $$(".bento .card").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        card.classList.add("is-tilt");
+        card.style.transform = `rotateX(${(-py * 6).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateY(-4px)`;
+      });
+      card.addEventListener("pointerleave", () => { card.classList.remove("is-tilt"); card.style.transform = ""; });
+    });
+    $$("[data-magnet]").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        btn.style.transform = `translate(${(dx * 0.12).toFixed(1)}px, ${(dy * 0.22).toFixed(1)}px)`;
+      });
+      btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
+    });
+  }
+
+  /* ---------- Kaydırma hızına göre hızlanan şeritler ---------- */
+  const marqueeAnims = reduceMotion ? [] : $$("[data-marquee]").flatMap((el) => el.getAnimations ? el.getAnimations() : []);
+  let mqLastY = window.scrollY, mqBoost = 0, mqRaf = 0;
+  function marqueeKick(y) {
+    if (!marqueeAnims.length) return;
+    mqBoost = Math.min(5, mqBoost + Math.abs(y - mqLastY) / 40);
+    mqLastY = y;
+    if (!mqRaf) mqRaf = requestAnimationFrame(mqDecay);
+  }
+  function mqDecay() {
+    mqBoost *= 0.92;
+    marqueeAnims.forEach((a) => { a.playbackRate = 1 + mqBoost; });
+    mqRaf = mqBoost > 0.02 ? requestAnimationFrame(mqDecay) : 0;
+  }
+
+  /* ---------- Menüde kayan gösterge ---------- */
+  const navInd = $("[data-nav-ind]");
+  function moveInd() {
+    if (!navInd) return;
+    const cur = $(".nav a[aria-current='true']");
+    if (!cur) { navInd.style.setProperty("--o", "0"); return; }
+    const navBox = navInd.parentElement.getBoundingClientRect();
+    const r = cur.getBoundingClientRect();
+    navInd.style.setProperty("--x", `${r.left - navBox.left}px`);
+    navInd.style.setProperty("--w", `${r.width}px`);
+    navInd.style.setProperty("--o", "1");
+  }
+  window.addEventListener("resize", moveInd);
 
   /* ---------- Kartlarda ışık takibi ---------- */
   $$("[data-spot]").forEach((card) => {
@@ -132,6 +241,7 @@
       if (!en.isIntersecting) return;
       navLinks.forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === `#${en.target.id}`));
       navLinks.forEach((a) => { if (a.hasAttribute("aria-current")) a.setAttribute("aria-current", "true"); });
+      moveInd();
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
   sections.forEach((s) => navIO.observe(s));
@@ -196,6 +306,8 @@
       $("[data-vehicle-text]", garage).textContent = v.text;
       art.querySelector("use").setAttribute("href", `#v-${key}`);
       art.classList.remove("is-in"); void art.getBBox(); art.classList.add("is-in");
+      const info = $(".garage__info", garage);
+      info.classList.remove("is-swap"); void info.offsetWidth; info.classList.add("is-swap");
       sizesEl.replaceChildren(...v.sizes.map((s) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "size-chip"; b.textContent = s;
@@ -290,6 +402,8 @@
     const sPx = R - rr;
     const x0 = 288 - wPx / 2;
     const yTop = cy - R + 26;
+    const dsvg = dg.ownerSVGElement;
+    dsvg.classList.remove("is-draw"); void dsvg.getBBox(); dsvg.classList.add("is-draw");
     dg.innerHTML = `
       <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#hatch)" stroke="#3a3f48" stroke-width="2"/>
       <circle cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="#0e1013" stroke="#a9adb4" stroke-width="3"/>
@@ -384,26 +498,28 @@
   }));
 
   /* ---------- Yolda kaldım: konumu WhatsApp ile gönder ---------- */
-  const sos = $("[data-sos]");
-  const sosText = $("[data-sos-text]");
-  sos?.addEventListener("click", () => {
-    const fallback = () => { window.open(waLink("Merhaba, yolda kaldım. Konumumu buradan paylaşacağım."), "_blank", "noopener"); };
-    if (!("geolocation" in navigator)) { fallback(); return; }
-    sosText.textContent = "Konum alınıyor…";
-    sos.disabled = true;
-    navigator.geolocation.getCurrentPosition((pos) => {
-      const { latitude, longitude, accuracy } = pos.coords;
-      const link = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
-      const text = `Merhaba, yolda kaldım, lastik için yardım istiyorum. Konumum: ${link} (yaklaşık ${Math.round(accuracy)} m)`;
-      sosText.textContent = "Konumumu gönder";
-      sos.disabled = false;
-      window.location.href = waLink(text);
-    }, () => {
-      sosText.textContent = "Konumumu gönder";
-      sos.disabled = false;
-      toast("Konum izni verilmedi. WhatsApp'ta konumu elle paylaşabilirsiniz.");
-      setTimeout(fallback, 900);
-    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  $$("[data-sos]").forEach((sos) => {
+    const sosText = $("[data-sos-text]", sos);
+    const label = sosText.textContent;
+    sos.addEventListener("click", () => {
+      const fallback = () => { window.open(waLink("Merhaba, yolda kaldım. Konumumu buradan paylaşacağım."), "_blank", "noopener"); };
+      if (!("geolocation" in navigator)) { fallback(); return; }
+      sosText.textContent = "Konum alınıyor…";
+      sos.disabled = true;
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        const link = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+        const text = `Merhaba, yolda kaldım, lastik için yardım istiyorum. Konumum: ${link} (yaklaşık ${Math.round(accuracy)} m)`;
+        sosText.textContent = label;
+        sos.disabled = false;
+        window.location.href = waLink(text);
+      }, () => {
+        sosText.textContent = label;
+        sos.disabled = false;
+        toast("Konum izni verilmedi. WhatsApp'ta konumu elle paylaşabilirsiniz.");
+        setTimeout(fallback, 900);
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    });
   });
 
   /* ---------- Kaydırma dinleyicisi ---------- */
@@ -414,4 +530,9 @@
     requestAnimationFrame(() => { onScrollBars(); ticking = false; });
   }, { passive: true });
   onScrollBars();
+
+  /* ---------- Açılış ---------- */
+  const markLoaded = () => requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("is-loaded")));
+  if (document.readyState === "complete") markLoaded();
+  else { window.addEventListener("load", markLoaded, { once: true }); setTimeout(markLoaded, 1200); }
 })();
